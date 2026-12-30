@@ -31,6 +31,22 @@ Ugrađeni Supabase SMTP ima nizak limit slanja; za probu s 20–50 vozača treba
 cd mobile && npm test && npm run typecheck
 ```
 
+## Stranica za preuzimanje (Netlify)
+
+Uzmi APK iz EAS builda (potpisan je tvojim ključem), pa:
+
+```bash
+npm run site -- ~/Downloads/app.apk
+```
+
+```bash
+npx netlify-cli deploy --dir web/dist --prod
+```
+
+Umjesto druge naredbe možeš folder `web/dist` prevući na <https://app.netlify.com/drop> (prijavljen, da stranica ostane pod tvojim računom).
+Link za dijeljenje je adresa stranice; direktni link na APK je `/bih-radar.apk`.
+APK nije u gitu, pa automatski deploy iz repoa ne radi. Svako preuzimanje troši bandwidth Netlify plana.
+
 ## Testovi baze
 
 Potreban je Node 22.6+ i lokalni PostgreSQL 16 s PostGIS-om. Veza se po potrebi zadaje kroz `TEST_DATABASE_URL`.

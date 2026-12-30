@@ -7,7 +7,9 @@
   },
   "scripts": {
     "test:db": "node --experimental-strip-types --test --test-concurrency=1 'supabase/tests/*.test.ts'",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:web": "node --experimental-strip-types --test web/publish.test.ts",
+    "site": "node --experimental-strip-types web/publish.ts"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
