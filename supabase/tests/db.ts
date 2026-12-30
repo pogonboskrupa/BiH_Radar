@@ -14,6 +14,14 @@ export const OUTSIDE = { lat: 43.85, lng: 18.41 };
 const square = (w: number, s: number): string =>
   `MULTIPOLYGON(((${w} ${s},${w + 1} ${s},${w + 1} ${s + 1},${w} ${s + 1},${w} ${s})))`;
 
+const insertSyntheticBoundaries = (admin: pg.Client) =>
+  admin.query(
+    `insert into public.municipalities (id, name, geom) values
+       (1, 'A', extensions.st_geomfromtext($1, 4326)),
+       (2, 'B', extensions.st_geomfromtext($2, 4326))`,
+    [square(15.5, 44), square(16.5, 44)],
+  );
+
 export interface TestDb {
   admin: pg.Client;
   newUser(): Promise<string>;
@@ -22,7 +30,7 @@ export interface TestDb {
   drop(): Promise<void>;
 }
 
-export async function createTestDb(): Promise<TestDb> {
+export async function createTestDb({ realBoundaries = false } = {}): Promise<TestDb> {
   const name = `radar_test_${randomUUID().replaceAll('-', '')}`;
   const root = new pg.Client({ connectionString: ADMIN_URL });
   await root.connect();
@@ -46,15 +54,13 @@ export async function createTestDb(): Promise<TestDb> {
   try {
     const admin = await connect();
     await admin.query(await readFile(new URL('supabase-shim.sql', testsDir), 'utf8'));
-    for (const file of (await readdir(migrationsDir)).filter((f) => f.endsWith('_schema.sql')).sort()) {
+    const migrations = (await readdir(migrationsDir))
+      .filter((f) => f.endsWith('.sql') && (realBoundaries || !f.endsWith('_boundaries.sql')))
+      .sort();
+    for (const file of migrations) {
       await admin.query(await readFile(new URL(file, migrationsDir), 'utf8'));
     }
-    await admin.query(
-      `insert into public.municipalities (id, name, geom) values
-         (1, 'A', extensions.st_geomfromtext($1, 4326)),
-         (2, 'B', extensions.st_geomfromtext($2, 4326))`,
-      [square(15.5, 44), square(16.5, 44)],
-    );
+    if (!realBoundaries) await insertSyntheticBoundaries(admin);
     const session = await connect();
 
     return {
