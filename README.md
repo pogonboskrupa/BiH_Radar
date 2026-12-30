@@ -11,7 +11,27 @@ Dojave na cesti za Unsko-sanski kanton.
 - Dva glasa „nema više“ gase dojavu; „još je tu“ ne produžava trajanje.
 - Tačka izvan USK vraća grešku `outside_usk`.
 
-## Testovi
+## Aplikacija (`mobile/`)
+
+Expo (SDK 58) + MapLibre. Prijava e-mail kodom, mapa s aktivnim dojavama, dojava u dva dodira, potvrde.
+
+1. Napravi Supabase projekat i pokreni migracije: `npx supabase link`, pa `npx supabase db push`.
+2. U **Authentication → Emails → Magic Link** šablon dodaj `{{ .Token }}`, inače e-mail nosi link umjesto koda.
+3. Kopiraj `mobile/.env.example` u `mobile/.env` i upiši URL i anon ključ.
+4. APK preko EAS-a (treba Expo račun; iste `EXPO_PUBLIC_*` varijable unesi i kao EAS environment variables, jer se `.env` ne šalje):
+
+```bash
+cd mobile && npm ci && npx eas-cli build -p android --profile preview
+```
+
+Prije prve podjele APK-a potvrdi `android.package` u `app.json` (`ba.bihradar.app`): kasnije se ne može mijenjati bez nove instalacije.
+Ugrađeni Supabase SMTP ima nizak limit slanja; za probu s 20–50 vozača treba vlastiti SMTP.
+
+```bash
+cd mobile && npm test && npm run typecheck
+```
+
+## Testovi baze
 
 Potreban je Node 22.6+ i lokalni PostgreSQL 16 s PostGIS-om. Veza se po potrebi zadaje kroz `TEST_DATABASE_URL`.
 `supabase/tests/supabase-shim.sql` glumi `auth` šemu i role; na pravom Supabase projektu migracije još nisu pokrenute.
