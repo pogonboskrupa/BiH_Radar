@@ -16,7 +16,7 @@ Dojave na cesti za Unsko-sanski kanton.
 Expo (SDK 58) + MapLibre. Prijava e-mail kodom, mapa s aktivnim dojavama, dojava u dva dodira, potvrde.
 
 1. Napravi Supabase projekat i pokreni migracije: `npx supabase link`, pa `npx supabase db push`.
-2. U **Authentication → Emails → Magic Link** šablon dodaj `{{ .Token }}`, inače e-mail nosi link umjesto koda.
+2. U **Authentication → Emails** dodaj `{{ .Token }}` u šablone **Confirm signup** (prva prijava) i **Magic Link** (svaka sljedeća), inače e-mail nosi samo link.
 3. Kopiraj `mobile/.env.example` u `mobile/.env` i upiši URL i anon ključ.
 4. APK preko EAS-a (treba Expo račun; iste `EXPO_PUBLIC_*` varijable unesi i kao EAS environment variables, jer se `.env` ne šalje):
 
@@ -25,7 +25,7 @@ cd mobile && npm ci && npx eas-cli build -p android --profile preview
 ```
 
 Prije prve podjele APK-a potvrdi `android.package` u `app.json` (`ba.bihradar.app`): kasnije se ne može mijenjati bez nove instalacije.
-Ugrađeni Supabase SMTP ima nizak limit slanja; za probu s 20–50 vozača treba vlastiti SMTP.
+Ugrađeni Supabase SMTP šalje samo na adrese članova Supabase organizacije i ima nizak limit; za probu s drugim vozačima treba vlastiti SMTP.
 
 ```bash
 cd mobile && npm test && npm run typecheck
